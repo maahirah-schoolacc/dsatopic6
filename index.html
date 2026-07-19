@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Sorting Algorithms — 2-Hour Mastery Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F6FB;
+    --card:#FFFFFF;
+    --ink:#1B1E2B;
+    --ink-soft:#5B5F77;
+    --line:#E3E4F0;
+
+    --recur:#5B4FE0;      /* divide step */
+    --recur-bg:#EDEBFC;
+    --base:#0E8F73;       /* recur / sort-each-part step */
+    --base-bg:#E1F5EF;
+    --return:#C4831A;     /* conquer / merge-partition step */
+    --return-bg:#FBF0DD;
+    --danger:#E5533D;     /* worst case / pitfalls */
+    --danger-bg:#FCE9E6;
+
+    --code-bg:#1B1E2B;
+    --code-text:#E7E9F5;
+    --code-key:#9D9EFF;
+    --code-str:#7FD9B9;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter',sans-serif; font-size:16px; line-height:1.55;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif; margin:0 0 .4em 0; color:var(--ink); font-weight:700;}
+  code, pre, .mono{font-family:'JetBrains Mono',monospace;}
+  a{color:var(--recur);}
+  .wrap{max-width:1180px; margin:0 auto; display:grid; grid-template-columns:270px 1fr; gap:32px; padding:28px 24px 100px;}
+  @media (max-width:880px){ .wrap{grid-template-columns:1fr;} .sidebar{position:static !important; order:2;} }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    grid-column:1/-1;
+    background:linear-gradient(135deg,#1B1E2B 0%, #2A2560 100%);
+    border-radius:22px; padding:40px 44px; color:#fff; position:relative; overflow:hidden;
+    margin-bottom:6px;
+  }
+  .hero::before{
+    content:"[5,3,8,1] → [1,3,5,8]";
+    position:absolute; right:-10px; bottom:-18px; font-family:'JetBrains Mono',monospace;
+    font-size:52px; color:rgba(255,255,255,.06); font-weight:600; white-space:nowrap; pointer-events:none;
+  }
+  .eyebrow{font-family:'JetBrains Mono',monospace; letter-spacing:.14em; font-size:12.5px; color:#B7B2FF; text-transform:uppercase; margin-bottom:10px;}
+  .hero h1{font-size:44px; color:#fff; margin-bottom:8px;}
+  .hero p.sub{color:#C9CBE8; max-width:640px; font-size:15.5px; margin:0;}
+  .hero .badges{display:flex; gap:10px; margin-top:20px; flex-wrap:wrap;}
+  .hero .badge{background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); padding:6px 14px; border-radius:999px; font-size:12.5px; color:#fff;}
+
+  /* ---------- SIDEBAR / ROADMAP ---------- */
+  .sidebar{position:sticky; top:20px; align-self:start;}
+  .stackcard{
+    background:var(--card); border:1px solid var(--line); border-radius:14px;
+    padding:14px 16px; margin-bottom:-9px; box-shadow:0 3px 0 rgba(27,30,43,.05);
+    position:relative; transition:transform .15s ease;
+  }
+  .stackcard:hover{transform:translateY(-2px);}
+  .stackcard:last-child{margin-bottom:0;}
+  .stackcard .time{font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-soft);}
+  .stackcard a{display:flex; align-items:flex-start; gap:9px; text-decoration:none; color:var(--ink); font-weight:600; font-size:13.6px; margin-top:2px;}
+  .stackcard input[type=checkbox]{margin-top:3px; accent-color:var(--base); width:15px; height:15px; flex:none;}
+  .sidebar-title{font-family:'JetBrains Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:.1em; color:var(--ink-soft); margin:0 4px 12px;}
+  .sidebar-note{font-size:12px; color:var(--ink-soft); margin:16px 4px 0; line-height:1.5;}
+
+  /* ---------- MAIN CONTENT ---------- */
+  main{min-width:0;}
+  section.lesson{background:var(--card); border:1px solid var(--line); border-radius:18px; padding:32px 36px; margin-bottom:22px; scroll-margin-top:20px;}
+  .lesson-kicker{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+  .lesson-num{
+    font-family:'JetBrains Mono',monospace; background:var(--ink); color:#fff; font-size:12px; font-weight:600;
+    padding:3px 10px; border-radius:7px;
+  }
+  .lesson-time{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-soft);}
+  section.lesson h2{font-size:25px; margin-top:2px;}
+  section.lesson h3{font-size:16.5px; margin-top:26px; margin-bottom:10px;}
+  section.lesson p{color:var(--ink); margin:0 0 12px;}
+  .lede{color:var(--ink-soft); font-size:15px;}
+
+  .box{border-radius:12px; padding:14px 18px; margin:12px 0; border:1px solid transparent;}
+  .box h4{font-size:12.5px; text-transform:uppercase; letter-spacing:.06em; font-family:'JetBrains Mono',monospace; margin:0 0 6px;}
+  .box p{margin:0; font-size:14.5px;}
+  .box.recur{background:var(--recur-bg); border-color:#D8D3FA;} .box.recur h4{color:var(--recur);}
+  .box.base{background:var(--base-bg); border-color:#C7ECDF;} .box.base h4{color:var(--base);}
+  .box.return{background:var(--return-bg); border-color:#F3DFB1;} .box.return h4{color:var(--return);}
+  .box.danger{background:var(--danger-bg); border-color:#F6CFC8;} .box.danger h4{color:var(--danger);}
+
+  .keyline{border-left:3px solid var(--recur); background:#FAFAFF; padding:12px 18px; border-radius:0 10px 10px 0; margin:16px 0; font-style:italic; color:var(--ink-soft); font-size:14.5px;}
+
+  table{width:100%; border-collapse:collapse; margin:12px 0 18px; font-size:14px;}
+  th,td{text-align:left; padding:9px 12px; border-bottom:1px solid var(--line); vertical-align:top;}
+  th{font-family:'JetBrains Mono',monospace; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); font-weight:600;}
+  tr:last-child td{border-bottom:none;}
+  .tbl-recur th:nth-child(1),.tbl-recur td:nth-child(1){border-left:3px solid var(--recur);}
+  .tbl-iter th:nth-child(2),.tbl-iter td:nth-child(2){border-left:3px solid var(--return);}
+
+  pre.code{
+    background:var(--code-bg); color:var(--code-text); border-radius:12px; padding:16px 20px;
+    font-size:13.6px; line-height:1.6; overflow-x:auto; margin:12px 0;
+  }
+  .code .kw{color:var(--code-key); font-weight:600;}
+  .code .fn{color:#8FD3FF;}
+  .code .cm{color:#7C8096; font-style:italic;}
+
+  /* trace / call-tree diagram (nested frames) */
+  .frame-wrap{margin:18px 0; font-family:'JetBrains Mono',monospace; font-size:13.5px;}
+  .frame{border:2px solid var(--recur); border-radius:10px; padding:10px 14px; margin:0 0 0 0; position:relative;}
+  .frame.leaf{border-color:var(--base); background:var(--base-bg);}
+  .frame-label{font-weight:600; color:var(--recur);}
+  .frame.leaf .frame-label{color:var(--base);}
+  .frame-return{font-family:'JetBrains Mono',monospace; font-size:12.5px; color:var(--return); margin-top:6px; font-weight:600;}
+  .nest{margin-left:26px; margin-top:10px; border-left:2px dashed #D8D3FA; padding-left:16px;}
+
+  /* list-block visual (array boxes) */
+  .arr{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0;}
+  .arr .el{
+    font-family:'JetBrains Mono',monospace; font-weight:600; font-size:14px;
+    border:1.5px solid var(--line); border-radius:8px; padding:6px 11px; background:#FAFAFC;
+  }
+  .arr .el.pivot{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .arr .el.lo{background:var(--base-bg); border-color:var(--base); color:#0B6650;}
+  .arr .el.hi{background:var(--return-bg); border-color:var(--return); color:#8A5C10;}
+
+  ul.tight{margin:6px 0 14px; padding-left:20px;}
+  ul.tight li{margin-bottom:5px;}
+
+  details.flash{border:1px solid var(--line); border-radius:10px; padding:12px 16px; margin-bottom:8px; background:#FAFAFC;}
+  details.flash summary{cursor:pointer; font-weight:600; font-size:14.5px; list-style:none; display:flex; justify-content:space-between; align-items:center;}
+  details.flash summary::after{content:"reveal ▾"; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--recur); font-weight:500;}
+  details.flash[open] summary::after{content:"hide ▴";}
+  details.flash .answer{margin-top:10px; padding-top:10px; border-top:1px dashed var(--line); font-size:14px; color:var(--ink-soft);}
+
+  .quiz-q{border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:12px;}
+  .quiz-q .qnum{font-family:'JetBrains Mono',monospace; font-size:11.5px; color:var(--ink-soft);}
+  .quiz-q p.qtext{font-weight:600; margin:4px 0 8px; font-size:14.8px;}
+  .quiz-q .opts{font-size:13.8px; color:var(--ink-soft); margin:0 0 8px;}
+  .quiz-q details summary{cursor:pointer; color:var(--recur); font-size:13px; font-weight:600; list-style:none;}
+  .quiz-q details summary::after{content:" (show answer)";}
+  .quiz-q details[open] summary::after{content:"";}
+  .quiz-q .ans{margin-top:8px; padding:10px 14px; background:var(--base-bg); border-radius:8px; font-size:13.8px; color:#0B6650;}
+
+  .cram{background:linear-gradient(135deg,#1B1E2B,#2A2560); color:#fff; border-radius:18px; padding:32px 36px; margin-bottom:22px;}
+  .cram h2{color:#fff;}
+  .cram .lede{color:#C9CBE8;}
+  .cram .box{background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.14);}
+  .cram .box h4{color:#B7B2FF;}
+  .cram .box p{color:#E7E8F5;}
+  .cram table{color:#E7E8F5;}
+  .cram th{color:#B7B2FF;}
+  .cram td, .cram th{border-bottom:1px solid rgba(255,255,255,.14);}
+
+  footer{grid-column:1/-1; text-align:center; color:var(--ink-soft); font-size:12.5px; padding-top:10px;}
+
+  @media print{
+    body{background:#fff;}
+    .sidebar{display:none;}
+    .wrap{grid-template-columns:1fr; display:block;}
+    section.lesson, .cram{break-inside:avoid; box-shadow:none;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="hero">
+    <div class="eyebrow">IT2X11 · Data Structures Algorithms · Topic 06</div>
+    <h1>Advanced Sorting Algorithms</h1>
+    <p class="sub">A complete, exam-ready study sheet condensed from the 5-lesson e-lesson on Merge Sort and Quick Sort — built around a 2-hour memorisation session. Colour-coded throughout: <b style="color:#B7B2FF">divide</b>, <b style="color:#6FE3BE">recur</b>, <b style="color:#F2C264">conquer</b>.</p>
+    <div class="badges">
+      <span class="badge">⏱ 2-hour plan</span>
+      <span class="badge">5 lessons condensed</span>
+      <span class="badge">21 practice questions w/ answers</span>
+      <span class="badge">Cram sheet included</span>
+    </div>
+  </div>
+
+  <aside class="sidebar">
+    <div class="sidebar-title">Study roadmap</div>
+
+    <div class="stackcard">
+      <a href="#l1"><input type="checkbox"><span>Divide-and-Conquer in Sorting <span class="time">(0:00–0:15)</span></span></a>
+    </div>
+    <div class="stackcard">
+      <a href="#l2"><input type="checkbox"><span>Merge Sort <span class="time">(0:15–0:45)</span></span></a>
+    </div>
+    <div class="stackcard">
+      <a href="#l3"><input type="checkbox"><span>Quick Sort <span class="time">(0:45–1:15)</span></span></a>
+    </div>
+    <div class="stackcard">
+      <a href="#l4"><input type="checkbox"><span>Comparing Both Algorithms <span class="time">(1:15–1:35)</span></span></a>
+    </div>
+    <div class="stackcard">
+      <a href="#cram"><input type="checkbox"><span>Cram Sheet <span class="time">(1:35–1:45)</span></span></a>
+    </div>
+    <div class="stackcard">
+      <a href="#quiz"><input type="checkbox"><span>Practice Quiz <span class="time">(1:45–2:00)</span></span></a>
+    </div>
+
+    <p class="sidebar-note">Tick each box off as you go. Merge Sort and Quick Sort are both divide-and-conquer — the trick is keeping straight which one "merges" and which one "partitions."</p>
+  </aside>
+
+  <main>
+
+    <!-- ============ LESSON 1 ============ -->
+    <section class="lesson" id="l1">
+      <div class="lesson-kicker"><span class="lesson-num">LESSON 1 / 5</span><span class="lesson-time">~15 min</span></div>
+      <h2>Understanding Divide-and-Conquer in Sorting</h2>
+      <p class="lede">Why basic sorting isn't enough, and the strategy that fixes it.</p>
+
+      <h3>Why do we need advanced sorting strategies?</h3>
+      <p>Sorting powers database queries, data analysis, and search engines. Basic methods work fine for small lists but fall apart at scale — real-world applications need algorithms that stay fast and reliable as data grows into the millions.</p>
+
+      <h3>From basic to advanced: a quick refresher</h3>
+      <table>
+        <tr><th>Algorithm</th><th>How it works</th></tr>
+        <tr><td><b>Bubble Sort</b></td><td>Repeatedly compares and swaps adjacent elements.</td></tr>
+        <tr><td><b>Selection Sort</b></td><td>Finds the smallest (or largest) element and moves it into place, one pass at a time.</td></tr>
+        <tr><td><b>Insertion Sort</b></td><td>Builds the sorted list one item at a time, inserting each into its correct position.</td></tr>
+      </table>
+      <div class="box danger">
+        <h4>Common limitation</h4>
+        <p>All three are slow for large datasets — their high number of comparisons and swaps makes them impractical once data scales up.</p>
+      </div>
+
+      <h3>Divide-and-conquer: the paradigm</h3>
+      <p><b>Divide-and-conquer</b> breaks a large problem into smaller, more manageable subproblems, solves each one independently (often recursively), then combines their solutions into the answer for the original problem. It works best when subproblems share the same structure as the original — letting the same method apply recursively, layer after layer.</p>
+
+      <h3>The three key steps</h3>
+      <div class="box recur">
+        <h4>1. Divide</h4>
+        <p>Split the original problem into two or more smaller subproblems. Each should be a smaller instance of the <i>same</i> type of problem — this sets the stage for recursion.</p>
+      </div>
+      <div class="box base">
+        <h4>2. Recur</h4>
+        <p>Solve each subproblem independently, usually by applying the same divide-and-conquer strategy again. This continues until subproblems are simple enough to solve directly — the <b>base case</b>.</p>
+      </div>
+      <div class="box return">
+        <h4>3. Conquer</h4>
+        <p>Combine the solved subproblems' solutions to form the solution to the original problem. This merging/joining step is what ultimately solves the whole thing.</p>
+      </div>
+
+      <div class="keyline">Picture divide-and-conquer as a branching tree: each division creates new branches (subproblems) solved recursively, down to leaves (base cases) — then solutions flow back up, combining at each branch until the original problem is solved.</div>
+
+      <p>Recursion is the engine behind divide-and-conquer: at each step the algorithm calls itself on smaller subproblems, repeating until it reaches a base case simple enough to solve directly. The recursive step breaks the problem down; the base case stops it and guarantees the algorithm eventually completes.</p>
+
+      <h3>Where this leads: Merge Sort Quick Sort</h3>
+      <p>Both algorithms use divide-and-conquer, but differ in <i>how</i> they divide and combine:</p>
+      <table class="tbl-recur">
+        <tr><th>Merge Sort</th><th>Quick Sort</th></tr>
+        <tr><td>Splits the list into two <b>equal halves</b>.</td><td>Selects a <b>pivot</b> and partitions the list into elements less than, equal to, and greater than it.</td></tr>
+        <tr><td>Recursively sorts each half.</td><td>Recursively sorts each partition.</td></tr>
+        <tr><td><b>Merges</b> sorted sublists back into one ordered list.</td><td><b>Joins</b> sorted partitions around the pivot to form the final list.</td></tr>
+      </table>
+
+      <h3>Quick self-check</h3>
+      <details class="flash"><summary>Which best describes the "conquer" step in divide-and-conquer?</summary>
+        <div class="answer">Combining solutions to solve the original problem (not dividing, not repeating recursively, and not solving subproblems in isolation — that's "recur").</div>
+      </details>
+      <details class="flash"><summary>What role does recursion play in divide-and-conquer algorithms?</summary>
+        <div class="answer">Recursion is the engine: the algorithm calls itself on smaller subproblems until it hits a base case, which provides the stopping point.</div>
+      </details>
+      <details class="flash"><summary>Why are Bubble, Selection, and Insertion Sort impractical for large datasets?</summary>
+        <div class="answer">They require a high number of comparisons and swaps, so their runtime grows too quickly as the dataset size increases.</div>
+      </details>
+    </section>
+
+    <!-- ============ LESSON 2 ============ -->
+    <section class="lesson" id="l2">
+      <div class="lesson-kicker"><span class="lesson-num">LESSON 2 / 5</span><span class="lesson-time">~30 min</span></div>
+      <h2>Merge Sort</h2>
+      <p class="lede">Split it in half, sort the halves, merge them back together.</p>
+
+      <h3>Why do we need Merge Sort?</h3>
+      <p>As data grows larger and more complex, Bubble Sort and Insertion Sort become too slow. Merge Sort is designed to efficiently sort even the biggest lists, by breaking the problem into smaller, manageable pieces.</p>
+
+      <h3>The three phases of Merge Sort</h3>
+      <div class="box recur">
+        <h4>Divide: splitting the list</h4>
+        <p>The algorithm splits the original list into two smaller sublists of roughly equal size. This continues recursively, breaking each sublist down further until each contains only a single element. Repeated partitioning is what gives Merge Sort its power — smaller lists are much easier to sort.</p>
+      </div>
+      <div class="box base">
+        <h4>Recur: sorting the sublists</h4>
+        <p>Once the list has been divided into single-element sublists, the algorithm begins to sort each one. A single element is already sorted by definition — this <b>is</b> the base case of the recursion. The recursive calls ensure every sublist, no matter how small, is sorted before moving to the next phase.</p>
+      </div>
+      <div class="box return">
+        <h4>Conquer: merging sorted sublists</h4>
+        <p>The algorithm merges pairs of sorted sublists into new, larger sorted lists. This continues recursively until all sublists have been combined into one fully sorted list. The merging process is where the real sorting happens — elements from each sublist are compared and ordered correctly in the final result.</p>
+      </div>
+
+      <h3>Divide step, visualised (list of 8 elements)</h3>
+      <div class="frame-wrap">
+        <div class="frame"><span class="frame-label">[10,23,51,18,4,31,13,5]</span>
+          <div class="nest">
+            <div class="frame"><span class="frame-label">[10,23,51,18]</span>
+              <div class="nest">
+                <div class="frame"><span class="frame-label">[10,23]</span>
+                  <div class="nest"><div class="frame leaf"><span class="frame-label">[10] and [23]</span> — single elements, base case</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="frame"><span class="frame-label">[4,31,13,5]</span>
+              <div class="nest">
+                <div class="frame"><span class="frame-label">[4,31]</span> and <span class="frame-label">[13,5]</span>
+                  <div class="nest"><div class="frame leaf"><span class="frame-label">[4] [31] [13] [5]</span> — single elements, base case</div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-soft)">This repeated halving forms a branching tree; the leaves are the single-element lists at the bottom.</p>
+
+      <h3>Tracing Merge Sort on [7, 2, 9, 4, 3, 8, 6, 1]</h3>
+      <table>
+        <tr><th>Phase</th><th>What happens</th></tr>
+        <tr><td>Divide</td><td>[7,2,9,4,3,8,6,1] → [7,2,9,4] and [3,8,6,1] → keeps splitting until every sublist has one element.</td></tr>
+        <tr><td>Recur (base case)</td><td>Single-element lists are already sorted: [7], [2], [9], [4], [3], [8], [6], [1].</td></tr>
+        <tr><td>Conquer (merge)</td><td>[7] + [2] → [2,7] · [9] + [4] → [4,9] · [3] + [8] → [3,8] · [6] + [1] → [1,6]</td></tr>
+        <tr><td>Conquer (merge again)</td><td>[2,7] + [4,9] → [2,4,7,9] · [3,8] + [1,6] → [1,3,6,8]</td></tr>
+        <tr><td>Conquer (final merge)</td><td>[2,4,7,9] + [1,3,6,8] → <b>[1,2,3,4,6,7,8,9]</b></td></tr>
+      </table>
+
+      <h3>Merging two sorted lists in detail</h3>
+      <p>Merging uses two index pointers — one per list. At each step, the algorithm compares the elements at the current positions, adds the smaller one to the result, and advances that pointer. This repeats until every element from both lists has been added.</p>
+      <div class="arr">
+        <span class="el lo">ListA: 2</span><span class="el">8</span><span class="el">15</span><span class="el">23</span><span class="el">37</span>
+      </div>
+      <div class="arr">
+        <span class="el hi">ListB: 4</span><span class="el">6</span><span class="el">15</span><span class="el">20</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-soft)">Compare 2 vs 4 → take 2. Compare 8 vs 4 → take 4. Compare 8 vs 6 → take 6. Compare 8 vs 15 → take 8 … continuing until the result is <b>2,4,6,8,15,15,20,23,37</b>.</p>
+
+      <h3>Python implementation</h3>
+      <pre class="code"><span class="cm"># Sorts a Python list in ascending order using</span>
+<span class="cm"># the merge sort algorithm</span>
+<span class="kw">def</span> <span class="fn">mergeSort</span>( theList ):
+    <span class="cm"># Check the base case - the list contains a single item</span>
+    <span class="kw">if</span> len(theList) = 1:
+        <span class="kw">return</span> theList
+    <span class="kw">else</span>:
+        <span class="cm"># Compute the midpoint</span>
+        mid = len(theList) // 2
+        <span class="cm"># Split the list and perform the recursive step</span>
+        leftHalf  = mergeSort( theList[ :mid ] )
+        rightHalf = mergeSort( theList[ mid: ] )
+        <span class="cm"># Merge the two sorted sublists</span>
+        newList = mergeSortedLists( leftHalf, rightHalf )
+        <span class="kw">return</span> newList</pre>
+      <p style="font-size:13px;color:var(--ink-soft)">Note: <code>mergeSortedLists(leftHalf, rightHalf)</code> is the merging helper — its implementation is a common lab exercise.</p>
+
+      <table>
+        <tr><th>Code part</th><th>What it does</th></tr>
+        <tr><td><b>Base case</b></td><td>Checks if the list has one or zero elements. If so, return it as-is — already sorted, no further recursion needed. Essential for the algorithm to eventually terminate.</td></tr>
+        <tr><td><b>Dividing the list</b></td><td>Calculates the midpoint and splits the list into two halves using slicing.</td></tr>
+        <tr><td><b>Recursive calls</b></td><td>Calls <code>mergeSort()</code> on both halves, breaking them down further until the base case is reached.</td></tr>
+        <tr><td><b>Merging</b></td><td>Compares the smallest remaining elements of each sublist and adds the smaller one to the result, repeating until everything is merged into one ordered list.</td></tr>
+      </table>
+
+      <h3>Quick self-check</h3>
+      <details class="flash"><summary>What does the base case check for in Merge Sort's Python implementation?</summary>
+        <div class="answer">Whether the list has one or zero elements — meaning it's already sorted and recursion should stop.</div>
+      </details>
+      <details class="flash"><summary>How many sorted single-element sublists come from splitting an 8-element list?</summary>
+        <div class="answer">8 — Merge Sort keeps halving until every sublist holds exactly one element.</div>
+      </details>
+      <details class="flash"><summary>What is actually happening during the "merge" step?</summary>
+        <div class="answer">Two sorted sublists are combined by repeatedly comparing their smallest remaining elements and building a new, fully sorted list.</div>
+      </details>
+    </section>
+
+    <!-- ============ LESSON 3 ============ -->
+    <section class="lesson" id="l3">
+      <div class="lesson-kicker"><span class="lesson-num">LESSON 3 / 5</span><span class="lesson-time">~30 min</span></div>
+      <h2>Quick Sort</h2>
+      <p class="lede">Pick a pivot, partition around it, sort in place.</p>
+
+      <h3>What makes Quick Sort so fast?</h3>
+      <p>Quick Sort selects a <b>pivot</b> element, then divides the list into segments based on each element's relationship to the pivot. Its clever in-place partitioning lets it sort quickly and memory-efficiently, which is why it's a go-to algorithm in databases, search engines, and countless software libraries.</p>
+
+      <h3>The three phases of Quick Sort</h3>
+      <div class="box recur">
+        <h4>Divide: selecting a pivot and partitioning</h4>
+        <p>Quick Sort picks a pivot element from the list. The list is then partitioned into three groups: elements <b>less than</b> the pivot, elements <b>equal to</b> the pivot, and elements <b>greater than</b> the pivot. This partitioning is the foundation of the algorithm's efficiency.</p>
+      </div>
+      <div class="box base">
+        <h4>Recur: recursively sorting sublists</h4>
+        <p>After partitioning, Quick Sort recursively applies itself to the sublists containing elements less than and greater than the pivot. This continues until each sublist contains only one or zero elements — inherently sorted.</p>
+      </div>
+      <div class="box return">
+        <h4>Conquer: combining sorted segments</h4>
+        <p>Once the sublists are sorted, Quick Sort combines them with the pivot(s) to form the final sorted list. This joining step is straightforward — partitioning already guarantees every element is on the correct side of the pivot.</p>
+      </div>
+
+      <h3>Partitioning around a pivot — [10,23,51,18,4,31,5,13]</h3>
+      <p>Pivot = <b>10</b> (dark). Partition into elements 10 and elements 10:</p>
+      <div class="arr">
+        <span class="el pivot">10</span><span class="el">23</span><span class="el">51</span><span class="el">18</span><span class="el">4</span><span class="el">31</span><span class="el">5</span><span class="el">13</span>
+      </div>
+      <p style="font-size:13.5px;color:var(--ink-soft)">→</p>
+      <div class="arr">
+        <span class="el lo">4</span><span class="el lo">5</span><span class="el pivot">10</span><span class="el hi">23</span><span class="el hi">51</span><span class="el hi">18</span><span class="el hi">31</span><span class="el hi">13</span>
+      </div>
+      <p>Each side is then partitioned again recursively — the 10 side around a new pivot from {4,5}, the 10 side around a new pivot from {23,51,18,31,13} — until every partition shrinks to one element or none.</p>
+
+      <h3>Tracing Quick Sort on [7, 4, 9, 6, 2]</h3>
+      <div class="frame-wrap">
+        <div class="frame"><span class="frame-label">7 4 9 <u>6</u> 2</span> → pivot 6 → <b>2 4 6 7 9</b>
+          <div class="nest">
+            <div class="frame"><span class="frame-label">4 2</span> (elements 6) → <b>2 4</b>
+              <div class="nest"><div class="frame leaf"><span class="frame-label">2 → 2</span>, empty right side</div></div>
+            </div>
+            <div class="frame"><span class="frame-label">7 9</span> (elements 6) → <b>7 9</b>
+              <div class="nest"><div class="frame leaf">empty left side, <span class="frame-label">9 → 9</span></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3>Python implementation (in-place)</h3>
+      <pre class="code"><span class="cm"># Sorts an array or list using the recursive quick sort algorithm</span>
+<span class="kw">def</span> <span class="fn">quickSort</span>( theSeq ):
+    n = len( theSeq )
+    recQuickSort( theSeq, 0, n-1 )
+
+<span class="cm"># The recursive "in-place" implementation</span>
+<span class="kw">def</span> <span class="fn">recQuickSort</span>( theSeq, first, last ):
+    <span class="cm"># Check the base case (range is trivially sorted)</span>
+    <span class="kw">if</span> first = last:
+        <span class="kw">return</span>
+    <span class="kw">else</span>:
+        <span class="cm"># Partition the sequence and obtain the pivot position</span>
+        pos = partitionSeq( theSeq, first, last )
+        <span class="cm"># Repeat the process on the two subsequences</span>
+        recQuickSort( theSeq, first, pos - 1 )
+        recQuickSort( theSeq, pos + 1, last )
+
+<span class="cm"># Partitions the subsequence using the first key as the pivot</span>
+<span class="kw">def</span> <span class="fn">partitionSeq</span>(theSeq, first, last):
+    pivot = theSeq[first]        <span class="cm"># first element of range is pivot</span>
+    left  = first + 1            <span class="cm"># will scan rightward</span>
+    right = last                 <span class="cm"># will scan leftward</span>
+    <span class="kw">while</span> left = right:
+        <span class="kw">while</span> left = right <span class="kw">and</span> theSeq[left] pivot:
+            left += 1
+        <span class="kw">while</span> left = right <span class="kw">and</span> theSeq[right] pivot:
+            right -= 1
+        <span class="kw">if</span> left = right:
+            theSeq[left], theSeq[right] = theSeq[right], theSeq[left]
+            left  += 1
+            right -= 1
+    <span class="cm"># Put the pivot in the proper position (marked by the right index)</span>
+    theSeq[first], theSeq[right] = theSeq[right], pivot
+    <span class="kw">return</span> right</pre>
+
+      <table>
+        <tr><th>Code part</th><th>What it does</th></tr>
+        <tr><td><b>Base case</b></td><td><code>first = last</code> — a sublist with one or zero elements is trivially sorted, so the function returns immediately.</td></tr>
+        <tr><td><b>Partitioning</b></td><td>Chooses the first element as the pivot and rearranges the list so smaller elements come before it, larger ones after — done in-place using two markers moving toward each other.</td></tr>
+        <tr><td><b>In-place swapping</b></td><td>Elements are swapped directly within the original list rather than into new lists — keeping memory usage low.</td></tr>
+        <tr><td><b>Recursive calls</b></td><td>Once partitioned, Quick Sort recursively sorts the segment before the pivot and the segment after it.</td></tr>
+      </table>
+
+      <div class="box danger">
+        <h4>Why pivot choice matters</h4>
+        <p>If the pivot consistently splits the list unevenly (e.g. always picking the smallest or largest element on already-sorted data), Quick Sort degrades toward its worst case. A well-chosen pivot keeps partitions balanced and performance close to its best case.</p>
+      </div>
+
+      <h3>Quick self-check</h3>
+      <details class="flash"><summary>What is the primary purpose of selecting a pivot?</summary>
+        <div class="answer">To divide the list into smaller segments (elements less than, equal to, and greater than the pivot) for recursive sorting.</div>
+      </details>
+      <details class="flash"><summary>When does Quick Sort's recursion stop?</summary>
+        <div class="answer">When a sublist has one or zero elements — it's already sorted, so no further recursive calls are made.</div>
+      </details>
+      <details class="flash"><summary>What is the primary purpose of the partitionSeq function?</summary>
+        <div class="answer">To rearrange elements so the pivot ends up in its correct sorted position, with smaller elements to its left and larger elements to its right.</div>
+      </details>
+      <details class="flash"><summary>What makes Quick Sort's partitioning memory-efficient?</summary>
+        <div class="answer">In-place swapping — elements are rearranged directly within the original array instead of being copied into new lists.</div>
+      </details>
+    </section>
+
+    <!-- ============ LESSON 4 ============ -->
+    <section class="lesson" id="l4">
+      <div class="lesson-kicker"><span class="lesson-num">LESSON 4 / 5</span><span class="lesson-time">~20 min</span></div>
+      <h2>Comparing Merge Sort and Quick Sort: Strengths and Use Cases</h2>
+      <p class="lede">Same paradigm, different trade-offs — knowing which one to reach for.</p>
+
+      <h3>Key performance factors</h3>
+      <div class="box recur">
+        <h4>Time complexity</h4>
+        <p>Merge Sort is <b>O(n log n)</b> in all cases — best, average, and worst. Quick Sort is O(n log n) <i>on average</i> but can degrade to <b>O(n²)</b> in the worst case (poor pivot choices). In practice, Quick Sort is often faster due to lower constant factors and efficient in-place operations.</p>
+      </div>
+      <div class="box base">
+        <h4>Space complexity</h4>
+        <p>Quick Sort sorts <b>in place</b>, needing only O(log n) extra memory for the recursion stack — ideal for memory-constrained environments. Merge Sort needs additional O(n) memory for merging, which can be a drawback for very large datasets.</p>
+      </div>
+      <div class="box return">
+        <h4>Stability</h4>
+        <p>A stable sort keeps equal elements in their original relative order. Merge Sort is <b>stable</b> by design — great for multi-key sorts. Quick Sort is <b>usually not stable</b>, which can matter when order preservation is required.</p>
+      </div>
+      <div class="box danger">
+        <h4>Adaptability</h4>
+        <p>Merge Sort's performance is steady regardless of input arrangement. Quick Sort's efficiency depends on pivot choice and data order — it can slow down on nearly-sorted data or many duplicates, though smarter pivot strategies help.</p>
+      </div>
+
+      <h3>Full comparison table</h3>
+      <table>
+        <tr><th>Factor</th><th>Merge Sort</th><th>Quick Sort</th></tr>
+        <tr><td><b>Main idea</b></td><td>Repeatedly divide the list into halves until each sublist has one element, then merge back in order.</td><td>Select a pivot, place smaller values left / larger right, recursively sort the partitions.</td></tr>
+        <tr><td><b>Time complexity</b></td><td>Best/Avg/Worst: O(n log n)</td><td>Best/Avg: O(n log n) · Worst: O(n²)</td></tr>
+        <tr><td><b>Extra memory</b></td><td>O(n) — temporary arrays during merging.</td><td>O(log n) — recursion stack; partitioning is done in the original array.</td></tr>
+        <tr><td><b>Stability</b></td><td>Stable.</td><td>Usually not stable.</td></tr>
+        <tr><td><b>In-place?</b></td><td>No — needs extra storage while merging.</td><td>Yes — sorts directly within the original array.</td></tr>
+        <tr><td><b>Typical use cases</b></td><td>Stable sorting needs, linked lists, guaranteed O(n log n) performance.</td><td>Programming libraries, large in-memory datasets where practical speed matters.</td></tr>
+      </table>
+
+      <h3>Matching scenarios to the right algorithm</h3>
+      <table>
+        <tr><th>Scenario</th><th>Best choice why</th></tr>
+        <tr><td>Large database with frequent duplicate values</td><td><b>Merge Sort</b> — stability preserves the order of equal elements, which matters when duplicates are common.</td></tr>
+        <tr><td>Sorting a linked list</td><td><b>Merge Sort</b> — efficiently sorts linked lists without needing extra space for random access.</td></tr>
+        <tr><td>Sorting in memory-constrained environments</td><td><b>Quick Sort</b> — sorts in place, minimal additional memory.</td></tr>
+        <tr><td>Data that is nearly sorted already</td><td><b>Merge Sort</b> — consistent performance; Quick Sort can slow down if the pivot is poorly chosen on near-sorted data.</td></tr>
+        <tr><td>Need for a stable sort in a multi-key sort</td><td><b>Merge Sort</b> — guarantees stability, preserving relative order of equal elements.</td></tr>
+      </table>
+
+      <h3>A step-by-step guide to choosing</h3>
+      <ol class="tight">
+        <li><b>Assess data size memory</b> — Merge Sort needs more memory; Quick Sort is more memory-efficient.</li>
+        <li><b>Determine need for stability</b> — required for multi-key sorts? Merge Sort provides it; Quick Sort doesn't by default.</li>
+        <li><b>Consider data characteristics</b> — random, nearly sorted, or many duplicates? Merge Sort handles all consistently; Quick Sort's performance can vary.</li>
+        <li><b>Evaluate performance priorities</b> — average speed vs. worst-case guarantees? Merge Sort is reliable; Quick Sort is often faster on average.</li>
+        <li><b>Make your selection</b> — there's no one-size-fits-all; let your requirements guide the choice.</li>
+      </ol>
+
+      <h3>Quick self-check</h3>
+      <details class="flash"><summary>Which characteristic makes Merge Sort preferable to Quick Sort in some applications?</summary>
+        <div class="answer">Its stability — equal elements retain their original order after sorting.</div>
+      </details>
+      <details class="flash"><summary>Why is Quick Sort often faster in practice despite a worse worst-case?</summary>
+        <div class="answer">Lower constant factors and efficient in-place operations — plus good cache performance from operating within the same array.</div>
+      </details>
+    </section>
+
+    <!-- ============ CRAM SHEET ============ -->
+    <section class="cram" id="cram">
+      <div class="lesson-kicker"><span class="lesson-num" style="background:#fff;color:#1B1E2B">CRAM SHEET</span><span class="lesson-time" style="color:#C9CBE8">~10 min — last pass before practice</span></div>
+      <h2>One-Page Recap</h2>
+      <p class="lede">If you only remember these, remember these.</p>
+
+      <div class="box recur">
+        <h4>1. The three divide-and-conquer steps</h4>
+        <p><b>Divide</b> (split into smaller subproblems) → <b>Recur</b> (solve each subproblem, often recursively, down to a base case) → <b>Conquer</b> (combine solutions into the final answer).</p>
+      </div>
+      <div class="box base">
+        <h4>2. Merge Sort in one line</h4>
+        <p>Split the list into equal halves recursively until single elements remain, then <b>merge</b> pairs of sorted sublists back together, comparing smallest-remaining elements each time.</p>
+      </div>
+      <div class="box return">
+        <h4>3. Quick Sort in one line</h4>
+        <p>Pick a <b>pivot</b>, <b>partition</b> the list into pivot / pivot, recursively sort each partition, then join around the pivot(s) — no separate merge step needed.</p>
+      </div>
+      <div class="box danger">
+        <h4>4. The complexity numbers that get quizzed</h4>
+        <p>Merge Sort: O(n log n) best/average/<b>worst</b>. Quick Sort: O(n log n) best/average but <b>O(n²) worst case</b> (poor pivot choice). Merge Sort space: O(n). Quick Sort space: O(log n) (in-place).</p>
+      </div>
+      <div class="box recur">
+        <h4>5. Stability</h4>
+        <p>Merge Sort = <b>stable</b>. Quick Sort = <b>usually not stable</b>. Stability = equal elements keep their original relative order — matters for multi-key sorts.</p>
+      </div>
+      <div class="box base">
+        <h4>6. When to reach for which</h4>
+        <p>Need guaranteed performance, stability, or sorting a linked list → <b>Merge Sort</b>. Need speed and low memory on an in-memory array → <b>Quick Sort</b>.</p>
+      </div>
+
+      <table>
+        <tr><th>Concept</th><th>One-line definition</th></tr>
+        <tr><td>Divide-and-conquer</td><td>Break a problem into smaller versions of itself, solve each, combine the results.</td></tr>
+        <tr><td>Pivot</td><td>The element Quick Sort uses to partition the list into smaller/larger segments.</td></tr>
+        <tr><td>Partitioning</td><td>Rearranging a list around the pivot so smaller elements precede it and larger elements follow.</td></tr>
+        <tr><td>Merging</td><td>Combining two sorted sublists into one sorted list by comparing their smallest remaining elements.</td></tr>
+        <tr><td>Stable sort</td><td>A sort where equal elements retain their original relative order.</td></tr>
+        <tr><td>In-place sort</td><td>Sorts within the original array/list, needing little to no extra memory.</td></tr>
+        <tr><td>Base case (both algorithms)</td><td>A sublist of one or zero elements — already sorted, recursion stops.</td></tr>
+      </table>
+    </section>
+
+    <!-- ============ QUIZ ============ -->
+    <section class="lesson" id="quiz">
+      <div class="lesson-kicker"><span class="lesson-num">PRACTICE</span><span class="lesson-time">~15 min — self-test</span></div>
+      <h2>Full Practice Quiz (21 questions)</h2>
+      <p class="lede">Cover the answer, say it out loud, then click to check. Questions are drawn directly from the e-lesson's knowledge checks, including the final 10-question wrap-up quiz.</p>
+
+      <div class="quiz-q"><span class="qnum">Q1</span><p class="qtext">Which best describes the "conquer" step in the divide-and-conquer strategy?</p>
+        <details><summary></summary><div class="ans">Combining solutions to solve the original problem.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q2</span><p class="qtext">What is the purpose of the base case in Merge Sort's Python implementation?</p>
+        <details><summary></summary><div class="ans">To stop recursion when the list is already sorted (has one or zero elements).</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q3</span><p class="qtext">What is the primary purpose of the <code>partitionSeq</code> function in Quick Sort's Python implementation?</p>
+        <details><summary></summary><div class="ans">To rearrange elements so the pivot is in its correct position.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q4</span><p class="qtext">Which characteristic makes Merge Sort preferable to Quick Sort in some applications?</p>
+        <details><summary></summary><div class="ans">Stability — equal elements retain their original order after sorting.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q5</span><p class="qtext">What is the primary purpose of selecting a pivot in Quick Sort?</p>
+        <details><summary></summary><div class="ans">To divide the list into smaller segments for sorting.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q6</span><p class="qtext">Which statement accurately describes the time complexity of Merge Sort and Quick Sort?</p>
+        <details><summary></summary><div class="ans">Merge Sort has O(n log n) time complexity in all cases, while Quick Sort has O(n log n) on average but can degrade to O(n²) in the worst case.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q7</span><p class="qtext">What is the primary strategy used by both Merge Sort and Quick Sort to sort data efficiently?</p>
+        <details><summary></summary><div class="ans">The divide-and-conquer strategy.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q8</span><p class="qtext">Which best describes the divide-and-conquer strategy in computer science?</p>
+        <details><summary></summary><div class="ans">Dividing a problem into smaller subproblems, solving them recursively, and combining their solutions.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q9</span><p class="qtext">What are the three main steps of the Merge Sort algorithm (as a divide-and-conquer process)?</p>
+        <details><summary></summary><div class="ans">Divide, Recur, Conquer.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q10</span><p class="qtext">Match: "Divide the array into halves" — what does this correspond to?</p>
+        <details><summary></summary><div class="ans">Splitting the array into two equal parts to prepare for sorting.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q11</span><p class="qtext">Match: "Select a pivot" — what does this correspond to?</p>
+        <details><summary></summary><div class="ans">Choosing an element around which the array will be divided.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q12</span><p class="qtext">Match: "Partition the array" — what does this correspond to?</p>
+        <details><summary></summary><div class="ans">Separating the array into two parts based on the pivot.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q13</span><p class="qtext">What is the primary purpose of partitioning in Quick Sort?</p>
+        <details><summary></summary><div class="ans">To divide the list into elements less than, equal to, and greater than the pivot.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q14</span><p class="qtext">Merge Sort is suitable for multi-key sorts because it guarantees __________, ensuring equal elements retain their original order after sorting.</p>
+        <details><summary></summary><div class="ans"><b>Stability</b>.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q15</span><p class="qtext">__________ is the process where an algorithm calls itself on smaller subproblems until reaching a base case.</p>
+        <details><summary></summary><div class="ans"><b>Recursion</b>.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q16</span><p class="qtext">How can Merge Sort be visualized as a recursive tree?</p>
+        <details><summary></summary><div class="ans">Each node represents a recursive call, and the leaves are single-element sublists.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q17</span><p class="qtext">What is Merge Sort's space complexity, and why?</p>
+        <details><summary></summary><div class="ans"><b>O(n)</b> — it needs additional memory for temporary arrays created during merging.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q18</span><p class="qtext">What is Quick Sort's typical space complexity, and why?</p>
+        <details><summary></summary><div class="ans"><b>O(log n)</b> — mainly the recursion stack, since partitioning happens in-place within the original array.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q19</span><p class="qtext">Which algorithm would you choose for sorting a linked list, and why?</p>
+        <details><summary></summary><div class="ans">Merge Sort — it can efficiently sort linked lists without needing extra space for random access.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q20</span><p class="qtext">A dataset is nearly sorted already and you need predictable performance. Which algorithm, and why?</p>
+        <details><summary></summary><div class="ans">Merge Sort — it maintains consistent performance regardless of input arrangement, while Quick Sort can slow down if the pivot is poorly chosen on near-sorted data.</div></details></div>
+
+      <div class="quiz-q"><span class="qnum">Q21</span><p class="qtext">Why is Quick Sort often the practical favourite for large, in-memory datasets despite its O(n²) worst case?</p>
+        <details><summary></summary><div class="ans">It sorts in place with low memory overhead, and in practice its average-case speed and cache efficiency tend to outperform Merge Sort's guaranteed-but-heavier O(n log n).</div></details></div>
+
+    </section>
+
+  </main>
+
+  <footer>Condensed study aid derived from <i>IT2X11 — E-Lesson — Topic 06 — Advanced Sorting Algorithms</i>. For revision use — always check back against the original e-lesson for anything graded.</footer>
+
+</div>
+</body>
+</html>
